@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# untouched originals kept by scripts/optimize-media.mjs (never deployed)
+/.media-originals/

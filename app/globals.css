@@ -1,26 +1,314 @@
 @import "tailwindcss";
 
+/* Savabali theme tokens: Balinese garden palette, warm paper + sage + frangipani */
+@theme {
+  --color-ink: #2b3934;
+  --color-body: #4a5753;
+  --color-script: #2f7c89;
+  --color-teal: #337785;
+  --color-teal-light: #4a95a5;
+  --color-teal-pale: #a9d3db;
+  --color-teal-dark: #255f6b;
+  --color-gold: #a07d45;
+  --color-blossom: #f2c46d;
+  --color-petal: #fffaf0;
+  --color-cream: #fbf7ef;
+  --color-mist: #eef0e5;
+  --color-sand: #f5ecdc;
+  --color-paper: #fdfbf6;
+  --color-rule: #d8d0bf;
+  --color-charcoal: #484848;
+  --color-leaf: #6f8a64;
+  --color-night: #26332e;
+
+  --font-heading: var(--font-mate-sc), Georgia, serif;
+  --font-body: var(--font-gentium), Georgia, serif;
+  --font-script: var(--font-tangerine), cursive;
+  --font-nav: var(--font-montserrat), system-ui, sans-serif;
+  --font-button: var(--font-raleway), system-ui, sans-serif;
+}
+
+/*
+ * Spacing system: every section, header and grid uses these four values,
+ * so the rhythm is identical on every page.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --space-section: clamp(3.5rem, 7vw, 6rem); /* top & bottom of every section */
+  --space-head: clamp(1.75rem, 3vw, 2.5rem); /* section header → content */
+  --space-gap: clamp(0.875rem, 1.5vw, 1.25rem); /* every grid / card gap */
+  --space-cols: clamp(2rem, 4.5vw, 4rem); /* between text and image columns */
+  --header-h: 4.5rem;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@media (min-width: 64rem) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --header-h: 7.25rem;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Base styles live in a layer so Tailwind utilities (e.g. text-white) can override them */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: var(--header-h);
+  }
+
+  body {
+    background-color: var(--color-cream);
+    background-image: url("/images/shared/paper.jpg");
+    background-size: 720px auto;
+    background-blend-mode: multiply;
+    color: var(--color-body);
+    font-family: var(--font-body);
+    font-size: 1.125rem;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    font-weight: 400;
+    color: var(--color-ink);
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  p,
+  li,
+  blockquote {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--color-teal-pale);
+    color: var(--color-ink);
+  }
+
+  /* One visible focus ring for every interactive element */
+  :focus-visible {
+    outline: 2px solid var(--color-teal);
+    outline-offset: 3px;
+  }
+
+  /* Prices, counts and ratings line up */
+  dd,
+  .nums {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+}
+
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 76rem;
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 3vw, 2rem);
+  }
+
+  /* Type scale */
+  .display {
+    font-size: clamp(2.5rem, 5.6vw, 4.5rem);
+    line-height: 1.05;
+  }
+  .title {
+    font-size: clamp(2rem, 3.6vw, 2.875rem);
+  }
+  .subtitle {
+    font-size: clamp(1.375rem, 2vw, 1.625rem);
+  }
+  .lead {
+    font-size: clamp(1.0625rem, 1.3vw, 1.1875rem);
+    line-height: 1.75;
+  }
+  /* Small meta text (prices, durations); never used above section titles */
+  .meta {
+    font-family: var(--font-nav);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .script {
+    font-family: var(--font-script);
+    color: var(--color-script);
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  /* Text that sits on a photo: soft shadow keeps it legible on any image */
+  .on-photo {
+    text-shadow:
+      0 1px 2px rgb(0 0 0 / 0.35),
+      0 4px 24px rgb(0 0 0 / 0.35);
+  }
+
+  /* Card on the paper background */
+  .card {
+    background: var(--color-paper);
+    box-shadow:
+      0 1px 0 rgb(43 57 52 / 0.04),
+      0 18px 40px -28px rgb(43 57 52 / 0.35);
+  }
+
+  /* Photo frame used by overlapping insets */
+  .frame {
+    border: 0.5rem solid var(--color-paper);
+    box-shadow: 0 24px 50px -28px rgb(20 30 26 / 0.55);
+  }
+
+  /* Buttons: one solid style, one outline (for photos), one text link */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    min-height: 3.25rem;
+    padding: 0 2rem;
+    background: var(--color-teal);
+    color: #fff;
+    font-family: var(--font-button);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    transition:
+      background-color 0.3s var(--ease-out),
+      color 0.3s var(--ease-out),
+      border-color 0.3s var(--ease-out);
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  .btn:hover {
+    background: var(--color-teal-dark);
+  }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid rgb(255 255 255 / 0.7);
+  }
+  .btn-outline:hover {
+    background: #fff;
+    border-color: #fff;
+    color: var(--color-ink);
+  }
+  .btn svg,
+  .link svg {
+    transition: transform 0.3s var(--ease-out);
+  }
+  .btn:hover svg:last-child,
+  .link:hover svg:last-child {
+    transform: translateX(4px);
+  }
+
+  .link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-bottom: 0.25rem;
+    border-bottom: 1px solid currentColor;
+    color: var(--color-teal-dark);
+    font-family: var(--font-button);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .link:hover {
+    color: var(--color-ink);
+  }
+
+  .skip-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 100;
+    transform: translateY(-200%);
+    transition: transform 0.2s var(--ease-out);
+  }
+  .skip-link:focus-visible {
+    transform: none;
+  }
+}
+
+/* Gentle reveal on scroll, CSS only */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 30%;
+    }
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes kenburns {
+  from {
+    transform: scale(1.06);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kenburns {
+    animation: kenburns 8s var(--ease-out) both;
+  }
+  .fade-in {
+    animation: fade-in 0.6s var(--ease-out) both;
+  }
+}
+
+/* Flowers drift gently, as if in a breeze */
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sway {
+    animation: sway 9s ease-in-out infinite;
+  }
+}
+
+/* Tinted sections keep the paper grain */
+.paper {
+  background-image: url("/images/shared/paper.jpg");
+  background-size: 720px auto;
+  background-blend-mode: multiply;
+}
+
+/* Two neighbouring sections on the same background read as one band:
+   drop the second one's top padding so the gap isn't doubled */
+[data-tone="white"] + [data-tone="white"],
+[data-tone="mist"] + [data-tone="mist"],
+[data-tone="sand"] + [data-tone="sand"] {
+  padding-top: 0;
 }
